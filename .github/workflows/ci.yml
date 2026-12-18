@@ -1,0 +1,36 @@
+# Type check, production build and smoke tests on every pull request.
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npm run check
+
+      - run: npm run build
+
+      # The smoke tests drive a real Chromium; the runner ships Google Chrome.
+      # Ubuntu 24.04 blocks Chrome's sandbox unless unprivileged user
+      # namespaces are allowed.
+      - name: Allow Chrome's sandbox
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+
+      - name: Smoke tests
+        env:
+          SMOKE_BROWSER_PATH: /usr/bin/google-chrome
+        run: npm run test:smoke
