@@ -1,7 +1,7 @@
 # CasaOS App Store entry for GymNassa (CasaOS-AppStore "v2" format).
 # Copy this folder to Apps/GymNassa/ in a fork of the store repository.
-# Before submitting: publish the image (scripts/build-image.sh) and replace
-# REGISTRY/gymnassa below with its real name. See casaos/README.md.
+# The image is published to ghcr.io by .github/workflows/publish-image.yml
+# when a version tag is pushed; keep the tag below in step. See casaos/README.md.
 name: gymnassa
 
 services:
@@ -19,7 +19,7 @@ services:
     networks: [gymnassa]
 
   setup:
-    image: REGISTRY/gymnassa:0.2.0
+    image: ghcr.io/nassimprog/gymnassa:0.2.0
     command: ["gymnassa-setup"]
     restart: "no"
     depends_on: [couchdb]
@@ -33,7 +33,7 @@ services:
     networks: [gymnassa]
 
   gymnassa:
-    image: REGISTRY/gymnassa:0.2.0
+    image: ghcr.io/nassimprog/gymnassa:0.2.0
     restart: unless-stopped
     depends_on:
       setup:

@@ -7,8 +7,10 @@ against its v2 submission docs (`docs/specs/compose-and-x-casaos.md` and
 
 ## Before submitting
 
-1. Publish the image for amd64 and arm64 (`scripts/build-image.sh` with
-   `PUSH=1`) and replace `REGISTRY/gymnassa:0.2.0` (two places) with it.
+1. Publish the image for amd64 and arm64 by pushing a version tag (e.g.
+   `v0.2.0`), which runs `.github/workflows/publish-image.yml`. Make the
+   `ghcr.io/nassimprog/gymnassa` package public, and keep the tag in the two
+   `image:` lines in step with the release.
 2. Choose the `x-casaos.id`. It must be reverse-domain style; the placeholder
    `io.github.gymnassa` is not yours to use unless you own that namespace.
 3. Fill in `author` and `developer`, and add `website`/`repo` if you like.

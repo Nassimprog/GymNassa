@@ -207,10 +207,14 @@ LOAD=1 scripts/build-image.sh     # this machine's platform, into local Docker
 IMAGE=registry.example.com/you/gymnassa PUSH=1 scripts/build-image.sh
 ```
 
-Tags are `latest` plus the version in `package.json`. A manual Forgejo Actions
-workflow does the same ([.forgejo/workflows/image.yml](.forgejo/workflows/image.yml));
-it doesn't push until you set up a registry login. To run a published image, set
-`GYMNASSA_IMAGE` in `.env` and remove the `build:` lines in `docker-compose.yml`.
+Tags are `latest` plus the version in `package.json`. Pushing a version tag
+(e.g. `v0.2.0`, which must match `package.json`) runs
+[.github/workflows/publish-image.yml](.github/workflows/publish-image.yml),
+which publishes `ghcr.io/nassimprog/gymnassa:0.2.0` and `:latest` for amd64 and
+arm64. To run the published image, set
+`GYMNASSA_IMAGE=ghcr.io/nassimprog/gymnassa:latest` in `.env` and remove the
+`build:` lines in `docker-compose.yml`. A manual Forgejo workflow that only
+builds is in [.forgejo/workflows/image.yml](.forgejo/workflows/image.yml).
 
 A CasaOS app store entry is in [casaos/](casaos/).
 
