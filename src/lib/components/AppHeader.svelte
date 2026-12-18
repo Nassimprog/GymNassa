@@ -52,7 +52,16 @@
     {/if}
 
     {#if syncManager.status === 'error' && syncManager.failure}
-      <button class="sync-chip" onclick={() => router.navigate('/config')}>{syncManager.failure.short}</button>
+      <!-- With the timer showing there's no room for the words, so the error shrinks to a "!". -->
+      <button
+        class="sync-chip"
+        class:compact={restTimer.running}
+        onclick={() => router.navigate('/config')}
+        title={syncManager.failure.short}
+        aria-label={restTimer.running ? `Sync problem: ${syncManager.failure.short}` : undefined}
+      >
+        {restTimer.running ? '!' : syncManager.failure.short}
+      </button>
     {/if}
   </div>
 
@@ -127,6 +136,8 @@
   .header-centre {
     grid-column: 2;
     min-width: 0;
+    /* Never reach the PT and menu buttons: 2 buttons + their gaps + the header's side padding, plus a margin. */
+    max-width: calc(100vw - 10rem);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -213,6 +224,18 @@
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+
+  .sync-chip.compact {
+    flex-shrink: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    line-height: 1;
   }
 
   @keyframes sync-pulse {
