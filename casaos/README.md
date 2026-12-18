@@ -1,3 +1,5 @@
+Work in progress: not yet submitted to the CasaOS app store.
+
 # CasaOS App Store entry
 
 `docker-compose.yml` and `icon.png` here are a GymNassa entry for the

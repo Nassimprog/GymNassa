@@ -140,7 +140,7 @@ CouchDB is down) still reports healthy.
 
 ### Syncing over Tailscale or a LAN, without the proxy
 
-If the app is public but sync should stay private, publish CouchDB on a private
+If your app is reachable from the internet, keep sync private: publish CouchDB on a private
 address only: uncomment the `ports:` lines under `couchdb` in
 [docker-compose.yml](docker-compose.yml) and bind to `127.0.0.1` (then give it
 HTTPS on your tailnet with `sudo tailscale serve --bg --https=5984
@@ -186,6 +186,10 @@ version the next time the app is opened. If you pinned a version in
   (`gymnassa_couchdb-data` and `gymnassa_couchdb-config`), so nothing needs
   migrating. If you ran the stack from a copy with a different project name,
   check `docker volume ls` and copy the data into the new volume once.
+
+  Because the names are fixed, run one install per machine. A second copy of
+  the stack would share (and fight over) the same volumes; to run two, change
+  the `name:` of both volumes in `docker-compose.yml` for the second one.
 - **In the app:** Config → Data → Export JSON downloads a full backup (without
   your passwords). Import puts it back. It checks every document first and
   either imports all of them or none.
@@ -194,13 +198,13 @@ version the next time the app is opened. If you pinned a version in
 
 | | Local-only | With sync |
 |---|---|---|
-| Setup | None | The Docker stack above, or any CouchDB 3 |
+| Extra setup | None, no database needed | The Docker stack above, or any CouchDB 3 |
 | Where data lives | Only on that device | On each device and on your server |
 | Backups | Export regularly: the app reminds you after 30 days | The server holds a copy (back up its volume) |
 | Several devices | No | Yes |
 
-A device can start local-only and connect a server later; its data is uploaded
-then. You can also run just the app with no CouchDB at all:
+A device can start local-only and connect a sync server later; anything already
+on it is uploaded then. To run just the app without CouchDB:
 
 ```bash
 docker run -d -p 127.0.0.1:8044:80 ghcr.io/nassimprog/gymnassa:latest
@@ -220,8 +224,6 @@ that server directly, so:
 - the server must allow your app's address (for Ollama, `OLLAMA_ORIGINS`);
 - give it at least a 16384-token context (`OLLAMA_CONTEXT_LENGTH=16384` for
   Ollama).
-
-A CasaOS app store entry is in [casaos/](casaos/).
 
 ## Development
 
