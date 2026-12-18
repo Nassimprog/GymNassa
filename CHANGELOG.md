@@ -1,8 +1,46 @@
 # Changelog
 
-Notable bugs and incidents, newest first. This is a record of *what went
-wrong and why* — for routine feature changes, `git log` is the source of
-truth.
+Release notes and notable bugs and incidents, newest first. Bug entries record
+*what went wrong and why*; for routine feature changes, `git log` is the source
+of truth.
+
+## 0.3.0 — 2026-12-18
+
+Upgrading: `docker compose pull && docker compose up -d`. Nothing to migrate.
+
+**Running it**
+- The compose file now pulls the published image
+  (`ghcr.io/nassimprog/gymnassa`, amd64 + arm64) instead of building. Building
+  from source moved to `docker-compose.build.yml`.
+- The CouchDB volumes have fixed names (`gymnassa_couchdb-data`,
+  `gymnassa_couchdb-config`), the same ones earlier versions already used, so
+  existing installs keep their data and the backup commands work from any folder.
+- Pushing a `v*.*.*` tag publishes the image to ghcr.io; pull requests run
+  type check, build and the smoke tests.
+- README reorganised: quick start without cloning, HTTPS and Security as
+  separate sections, notes on 64-bit Raspberry Pi OS and headless servers, and
+  a privacy note.
+
+**In the app**
+- **Date of birth replaces age.** Config asks for a date of birth and works the
+  age out itself, so it never needs updating. An age typed in before is used
+  until a date of birth is saved. The AI trainer is told the age, never the date
+  of birth. Exports now include the date of birth.
+- **Rest timer.** "Rest over" stays on screen with a Dismiss button, and the
+  phone buzzes every 3 seconds (up to 30) until it's dismissed, instead of one
+  buzz and a one-second flash. When the app is hidden it sends a phone
+  notification through the service worker (Android refused the old one). Coming
+  back to the app after the phone paused it fires the alert at once and says how
+  late it was. Limit: web apps are paused in the background, so a notification
+  can arrive late and there is no live countdown in it; Config → Rest Timer
+  explains this and how to turn on vibration for notifications on Android.
+- **Header.** The timer is a slim, centred pill kept clear of the PT and menu
+  buttons. A sync error shows as a small "!" beside it, or in words when the
+  timer isn't running. The PT offline "!" badge is smaller and no longer clipped
+  by the phone's status bar.
+- **Meals.** After logging a meal, Done is the main button; Log again now and Log
+  another are secondary.
+- **Exercise screen.** A Home button sits to the left of the back button.
 
 ## 2026-12-12 — Changing an exercise's category through the PT did nothing
 
