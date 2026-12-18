@@ -30,6 +30,7 @@ const TESTS = [
   ['connect a sync server later', './connect-later.test.mjs'],
   ['export, wipe, import (and rejected imports)', './export-import.test.mjs'],
   ['settings split migration', './settings-migration.test.mjs'],
+  ['rest timer alert', './rest-timer-alert.test.mjs'],
 ];
 
 /**

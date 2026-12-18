@@ -48,6 +48,8 @@ never reach a real server.
   PouchDB to confirm every field (including fibre/sugar) actually
   persisted — not just that the confirmation description text looked
   right.
+- **rest-timer-alert.test.mjs** — a finished rest timer shows "Rest over" with a Dismiss button, keeps
+  buzzing until it's dismissed, and stops the vibration when it is.
 - **pt-context-freshness.test.mjs** — logs a bodyweight, then calls
   `buildContextSummary()` (context.ts) directly and confirms it mentions
   that exact weight and TDEE. Exists because the PT drawer's system prompt

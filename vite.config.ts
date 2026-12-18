@@ -51,6 +51,8 @@ export default defineConfig(({ command, mode }) => {
           // else needs runtime caching since CouchDB/Ollama calls must never
           // be served from cache.
           navigateFallback: '/index.html',
+          // Notification taps (public/sw-notify.js): the rest timer's alert.
+          importScripts: ['sw-notify.js'],
         },
         manifest: {
           id: '/',
