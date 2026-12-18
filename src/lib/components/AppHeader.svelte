@@ -100,18 +100,20 @@
 
   /* Red "!" for a PT server that can't be reached. The centre of the header
      is for the main database connection (.sync-chip), not for this. */
+  /* Sits inside the button's corner: hanging it outside pushed it past the top
+     of the header, where phones' status bar clipped it. */
   .pt-alert {
     position: absolute;
-    top: -0.35rem;
-    right: -0.35rem;
-    width: 1.15rem;
-    height: 1.15rem;
+    top: 0.15rem;
+    right: 0.15rem;
+    width: 0.9rem;
+    height: 0.9rem;
     border-radius: 999px;
     background: var(--color-push);
     color: #fff;
-    font-size: 0.75rem;
+    font-size: 0.62rem;
     font-weight: 800;
-    line-height: 1.15rem;
+    line-height: 0.9rem;
     text-align: center;
   }
 
