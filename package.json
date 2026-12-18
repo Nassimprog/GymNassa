@@ -1,0 +1,45 @@
+{
+  "name": "gymnassa",
+  "private": true,
+  "license": "MIT",
+  "author": "Nassim Rhaiem",
+  "version": "0.2.0",
+  "type": "module",
+  "description": "Single-user, local-first fitness tracker PWA",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-check --tsconfig ./tsconfig.json",
+    "test:smoke": "node tests/smoke/run-all.mjs",
+    "test:nginx": "node tests/nginx/run.mjs"
+  },
+  "dependencies": {
+    "body-muscles": "^1.0.0",
+    "dompurify": "3.5.1",
+    "events": "3.3.0",
+    "pouchdb-browser": "9.0.0",
+    "pouchdb-find": "9.0.0",
+    "qrcode": "1.5.4",
+    "snarkdown": "2.0.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "5.0.3",
+    "@tsconfig/svelte": "5.0.9",
+    "@types/pouchdb-browser": "6.1.5",
+    "@types/pouchdb-core": "7.0.15",
+    "@types/pouchdb-find": "7.3.3",
+    "@types/qrcode": "1.5.6",
+    "puppeteer-core": "25.16.0",
+    "svelte": "5.61.1",
+    "svelte-check": "4.8.1",
+    "typescript": "5.7.3",
+    "vite": "6.4.6",
+    "vite-plugin-pwa": "0.21.1"
+  },
+  "overrides": {
+    "uuid": "11.1.1",
+    "brace-expansion": "5.0.12",
+    "semver@^6.0.0": "6.3.2"
+  }
+}

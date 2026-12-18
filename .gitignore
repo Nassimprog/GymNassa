@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+dev-dist/
+*.tsbuildinfo
+
+# tooling caches
+.vite/
+node_modules/.vite/
+
+# local env / secrets
+.env
+.env.*
+!.env.example
+!.env.local.example
+*.pem
+*.key
+*.crt
+
+# local-only Docker Compose overrides (spec 7) — the committed
+# docker-compose.yml has placeholder tailnet hostnames; a real deploy's
+# actual origins/ports belong in a personal override, never committed.
+docker-compose.override.yml
+
+# editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# local Claude Code settings (machine-specific, not shared)
+.claude/settings.json
+.claude/settings.local.json
+
+# personal deployment notes and compose file
+CLAUDE.local.md
+docker-compose.prod.yml
+
+# logs
+npm-debug.log*
+*.log

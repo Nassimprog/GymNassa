@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1116" />
+    <meta name="description" content="GymNassa — local-first personal fitness tracker" />
+    <!--
+      Dev-server CSP only; builds strip this tag (vite.config.ts) and nginx
+      sends the production header. Add your own sync and LLM origins with
+      DEV_CSP_CONNECT_SRC in .env.local (see .env.example). `unsafe-inline` on
+      style-src is for Vite's HMR style injection.
+    -->
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' http://localhost:* http://127.0.0.1:*; base-uri 'self'; object-src 'none'" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>GymNassa</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

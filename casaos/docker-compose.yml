@@ -1,0 +1,90 @@
+# CasaOS App Store entry for GymNassa (CasaOS-AppStore "v2" format).
+# Copy this folder to Apps/GymNassa/ in a fork of the store repository.
+# Before submitting: publish the image (scripts/build-image.sh) and replace
+# REGISTRY/gymnassa below with its real name. See casaos/README.md.
+name: gymnassa
+
+services:
+  couchdb:
+    image: couchdb:3.5
+    restart: unless-stopped
+    environment:
+      COUCHDB_USER: admin
+      # Placeholders on purpose: the setup service refuses them, so the app
+      # doesn't start until both passwords are changed (Settings, before install).
+      COUCHDB_PASSWORD: change-me-admin-password
+    volumes:
+      - /DATA/AppData/gymnassa/couchdb/data:/opt/couchdb/data
+      - /DATA/AppData/gymnassa/couchdb/config:/opt/couchdb/etc/local.d
+    networks: [gymnassa]
+
+  setup:
+    image: REGISTRY/gymnassa:0.2.0
+    command: ["gymnassa-setup"]
+    restart: "no"
+    depends_on: [couchdb]
+    environment:
+      COUCHDB_URL: http://couchdb:5984
+      COUCHDB_ADMIN_USER: admin
+      COUCHDB_ADMIN_PASSWORD: change-me-admin-password
+      COUCHDB_APP_USER: gymnassa
+      COUCHDB_APP_PASSWORD: change-me-app-password
+      COUCHDB_DATABASE: gymnassa
+    networks: [gymnassa]
+
+  gymnassa:
+    image: REGISTRY/gymnassa:0.2.0
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    ports:
+      - "8044:80"
+    environment:
+      COUCHDB_UPSTREAM: http://couchdb:5984
+      COUCHDB_DATABASE: gymnassa
+      COUCHDB_ORIGIN: ""
+      OLLAMA_ORIGIN: ""
+    networks: [gymnassa]
+
+networks:
+  gymnassa: {}
+
+x-casaos:
+  id: io.github.gymnassa
+  main: gymnassa
+  index: /
+  port_map: "8044"
+  scheme: http
+  version: 0.2.0
+  category: Others
+  architectures:
+    - amd64
+    - arm64
+  author: GymNassa contributors
+  developer: GymNassa contributors
+  icon: icon.png
+  title:
+    en_US: GymNassa
+  tagline:
+    en_US: Local-first fitness tracker with self-hosted sync
+  description:
+    en_US: |
+      Log workouts, cardio, body metrics, meals and supplements, with progress
+      charts and an optional AI trainer that uses your own OpenAI-compatible
+      server. Your data lives on each device and works offline, and syncs
+      between devices through the bundled CouchDB.
+
+      Installing it as a phone app (PWA) needs HTTPS: put it behind Tailscale
+      serve or a reverse proxy. Over plain HTTP it still works in the browser.
+
+      Not medical advice. Provided as is, without warranty.
+  tips:
+    before_install:
+      en_US: |
+        Change BOTH passwords before installing, in all the places they appear:
+        the CouchDB admin password (couchdb and setup services) and the app
+        password (setup service, COUCHDB_APP_PASSWORD). Use 12+ characters and
+        different values. The app will not start while they're the placeholders.
+        Afterwards, open the app, go to Config > Sync > Connect a sync server,
+        and sign in as "gymnassa" with the app password.

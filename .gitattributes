@@ -1,0 +1,7 @@
+# Shell scripts and nginx config run inside Linux containers: keep LF endings
+# even when the repository is checked out (and the image built) on Windows.
+*.sh text eol=lf
+docker/* text eol=lf
+nginx/* text eol=lf
+Dockerfile text eol=lf
+*.yml text eol=lf

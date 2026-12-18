@@ -1,0 +1,87 @@
+# GymNassa with its own CouchDB sync server.
+#
+#   cp .env.example .env     # then set the four passwords/users in .env
+#   docker compose up -d
+#
+# Then open http://localhost:8044 (or put HTTPS in front: see the README).
+# CouchDB is never published: the app's nginx forwards /couchdb/<database> to
+# it over the private network below, so phones sync through the app's own URL.
+#
+# A missing variable stops `docker compose up` with the message after ":?".
+# A placeholder password stops the `setup` service, and the app waits for setup.
+
+name: gymnassa
+
+x-app-image: &app-image
+  image: ${GYMNASSA_IMAGE:-gymnassa:latest}
+  # Builds from this folder. Using a published image instead? Set GYMNASSA_IMAGE
+  # in .env and delete the two `build:` lines.
+  build:
+    context: .
+
+services:
+  couchdb:
+    image: couchdb:3.5
+    restart: unless-stopped
+    environment:
+      COUCHDB_USER: ${COUCHDB_ADMIN_USER:?Set COUCHDB_ADMIN_USER in .env (copy .env.example to .env first)}
+      COUCHDB_PASSWORD: ${COUCHDB_ADMIN_PASSWORD:?Set COUCHDB_ADMIN_PASSWORD in .env}
+    volumes:
+      # All your synced data. This is the volume to back up.
+      - couchdb-data:/opt/couchdb/data
+      # Settings CouchDB writes at runtime (setup re-applies them anyway).
+      - couchdb-config:/opt/couchdb/etc/local.d
+    networks: [gymnassa]
+    # CouchDB is only reachable from this stack by default. To reach it
+    # directly (for example over Tailscale or your LAN, from another app),
+    # uncomment and bind to a private address only, never 0.0.0.0 on a
+    # machine reachable from the internet. Set COUCHDB_CORS_ORIGINS too.
+    # ports:
+    #   - "127.0.0.1:5984:5984"    # for `tailscale serve` on this machine
+    #   - "192.168.1.10:5984:5984" # or your LAN IP
+
+  # Runs once on every `docker compose up`, then exits. Safe to re-run.
+  setup:
+    <<: *app-image
+    command: ["gymnassa-setup"]
+    restart: "no"
+    depends_on: [couchdb]
+    environment:
+      COUCHDB_URL: http://couchdb:5984
+      COUCHDB_ADMIN_USER: ${COUCHDB_ADMIN_USER:?Set COUCHDB_ADMIN_USER in .env}
+      COUCHDB_ADMIN_PASSWORD: ${COUCHDB_ADMIN_PASSWORD:?Set COUCHDB_ADMIN_PASSWORD in .env}
+      COUCHDB_APP_USER: ${COUCHDB_APP_USER:?Set COUCHDB_APP_USER in .env}
+      COUCHDB_APP_PASSWORD: ${COUCHDB_APP_PASSWORD:?Set COUCHDB_APP_PASSWORD in .env}
+      COUCHDB_DATABASE: ${COUCHDB_DATABASE:-gymnassa}
+      COUCHDB_CORS_ORIGINS: ${COUCHDB_CORS_ORIGINS:-}
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-}
+    networks: [gymnassa]
+
+  app:
+    <<: *app-image
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    ports:
+      # Localhost only by default: put HTTPS in front (Tailscale serve, Caddy).
+      # APP_BIND=0.0.0.0 to open it to your network over plain HTTP.
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-8044}:80"
+    environment:
+      # The built-in /couchdb/<database> proxy. Set COUCHDB_UPSTREAM= (empty) in
+      # .env to turn it off, e.g. when the app is reachable from the internet
+      # (see "HTTPS" in the README).
+      COUCHDB_UPSTREAM: ${COUCHDB_UPSTREAM-http://couchdb:5984}
+      COUCHDB_DATABASE: ${COUCHDB_DATABASE:-gymnassa}
+      NGINX_RESOLVER: ${NGINX_RESOLVER:-}
+      # Only for servers outside this stack (CSP connect-src). Usually empty.
+      COUCHDB_ORIGIN: ${COUCHDB_ORIGIN:-}
+      OLLAMA_ORIGIN: ${OLLAMA_ORIGIN:-}
+    networks: [gymnassa]
+
+networks:
+  gymnassa: {}
+
+volumes:
+  couchdb-data:
+  couchdb-config:

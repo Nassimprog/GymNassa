@@ -1,0 +1,35 @@
+# Builds the multi-arch image (amd64 + arm64) on demand. It does not push:
+# choose a registry, add its login as repository secrets, then uncomment the
+# login step and set PUSH below.
+#
+# Needs a Forgejo runner with Docker (a docker:// or host label that can run
+# docker buildx). Run it from the repository's Actions tab ("Run workflow").
+name: Build image
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: docker
+    steps:
+      - uses: https://code.forgejo.org/actions/checkout@v4
+
+      - name: Set up QEMU (for arm64 on an amd64 runner)
+        uses: https://github.com/docker/setup-qemu-action@v3
+
+      - name: Set up Buildx
+        uses: https://github.com/docker/setup-buildx-action@v3
+
+      # - name: Log in to the registry
+      #   uses: https://github.com/docker/login-action@v3
+      #   with:
+      #     registry: registry.example.com
+      #     username: ${{ secrets.REGISTRY_USERNAME }}
+      #     password: ${{ secrets.REGISTRY_PASSWORD }}
+
+      - name: Build (amd64 + arm64)
+        env:
+          IMAGE: gymnassa # registry.example.com/you/gymnassa when pushing
+          PUSH: "" # "1" to push, after the login step above is set up
+        run: sh scripts/build-image.sh
