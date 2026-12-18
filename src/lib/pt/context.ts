@@ -21,7 +21,7 @@ import {
   slugOf,
   epley1Rm,
 } from '../db/queries';
-import { resolveTdee, resolveCalorieTarget, sumMacros } from '../nutrition';
+import { effectiveAge, resolveTdee, resolveCalorieTarget, sumMacros } from '../nutrition';
 import { addDays, dateStr, parseDateStr, round1, startOfWeek, todayStr } from '../format';
 import { doseText, isEmptySupplement } from '../supplements';
 import { CARDIO_MODALITY_LABELS } from '../cardio';
@@ -71,7 +71,7 @@ async function buildProfileSection(exercisesById: ReadonlyMap<string, ExerciseDo
 
   const heightCm = settings.heightCm > 0 ? settings.heightCm : (latestWith(metrics, (m) => m.heightCm || null)?.value ?? 0);
   lines.push(heightCm > 0 ? `- Height: ${heightCm} cm (${formatFeet(heightCm)})` : '- Height: not entered');
-  lines.push(`- Age: ${settings.age ?? 'not entered'}`, `- Sex: ${settings.sex ?? 'not entered'}`);
+  lines.push(`- Age: ${effectiveAge(settings) ?? 'not entered'}`, `- Sex: ${settings.sex ?? 'not entered'}`);
   lines.push(`- Activity level: ${settings.activityLevel}`);
   if (settings.weightUnit !== 'kg' || settings.heightUnit !== 'cm' || settings.circumferenceUnit !== 'cm') {
     lines.push(

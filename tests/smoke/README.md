@@ -48,6 +48,9 @@ never reach a real server.
   PouchDB to confirm every field (including fibre/sugar) actually
   persisted — not just that the confirmation description text looked
   right.
+- **age-from-dob.test.mjs** — the age worked out from a saved date of
+  birth (birthday and leap-day edges), that it wins over the older typed-in
+  age, and that the PT context carries the age but never the birth date.
 - **pt-context-freshness.test.mjs** — logs a bodyweight, then calls
   `buildContextSummary()` (context.ts) directly and confirms it mentions
   that exact weight and TDEE. Exists because the PT drawer's system prompt

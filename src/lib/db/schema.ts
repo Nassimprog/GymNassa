@@ -297,7 +297,13 @@ export interface ProfileSettingsDoc {
    * gets long enough to matter.
    */
   profilePrompt: string;
-  /** Nutrition (spec 4.8) — null age/sex means BMR can't be derived yet; Config prompts for them. */
+  /**
+   * Nutrition (spec 4.8) — no age (or birth date) / sex means BMR can't be derived yet; Config prompts for them.
+   * The age is worked out from `birthDate` (YYYY-MM-DD) so it never needs updating. `age` is the
+   * older, typed-in value: only used while no birth date is set, and cleared when one is saved.
+   * Docs written before `birthDate` existed lack it entirely, so read it as `birthDate ?? null`.
+   */
+  birthDate: string | null;
   age: number | null;
   sex: Sex | null;
   activityLevel: ActivityLevel;

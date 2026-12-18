@@ -25,7 +25,7 @@
     getLatestWeightKg,
     slugOf,
   } from '../db/queries';
-  import { todayStr, formatMealSummary } from '../format';
+  import { dateStr, todayStr, formatMealSummary } from '../format';
   import { BOUNDS, clamp } from '../validate';
   import { CATEGORY_LABELS } from '../categories';
   import { auth } from '../auth.svelte';
@@ -35,7 +35,7 @@
   import { exportJson, exportCsvBundle, importJson } from '../exportImport';
   import { daysSinceBackup, exportReminderDue, offeredSyncUrl } from '../localOnly';
   import { WEIGHT_UNIT_LABELS, HEIGHT_UNIT_LABELS } from '../units';
-  import { ACTIVITY_LEVEL_LABELS, resolveTdee, missingTdeeInputs } from '../nutrition';
+  import { ACTIVITY_LEVEL_LABELS, ageFromBirthDate, effectiveAge, resolveTdee, missingTdeeInputs } from '../nutrition';
   import type {
     ActivityLevel,
     DeviceSettingsDoc,
@@ -259,7 +259,11 @@
   }
 
   // --- Nutrition (spec 4.8) ---
+  // The typed-in age from before birth dates existed: shown (and used) only until a birth date is saved.
   let ageInput = $state<number | null>(null);
+  let birthDateInput = $state('');
+  let birthDateError = $state('');
+  let shownAge = $derived(effectiveAge({ birthDate: birthDateInput || null, age: ageInput }));
   let sexInput = $state<Sex | null>(null);
   let activityLevelInput = $state<ActivityLevel>('moderate');
   let tdeeSourceInput = $state<TdeeSource>('estimated');
@@ -276,6 +280,7 @@
     resolveTdee(
       {
         age: ageInput,
+        birthDate: birthDateInput || null,
         sex: sexInput,
         heightCm: profile?.heightCm ?? 0,
         activityLevel: activityLevelInput,
@@ -289,6 +294,7 @@
     missingTdeeInputs(
       {
         age: ageInput,
+        birthDate: birthDateInput || null,
         sex: sexInput,
         heightCm: profile?.heightCm ?? 0,
         activityLevel: activityLevelInput,
@@ -303,6 +309,23 @@
     setter(raw.trim() === '' ? null : clamp(Number(raw), bounds.min, bounds.max));
   }
 
+  function handleBirthDateChange(e: Event): void {
+    const value = (e.target as HTMLInputElement).value;
+    if (value === '') {
+      birthDateInput = '';
+      birthDateError = '';
+      return;
+    }
+    const age = ageFromBirthDate(value);
+    if (age == null || age < BOUNDS.age.min || age > BOUNDS.age.max) {
+      birthDateError = `Enter a date that makes you between ${BOUNDS.age.min} and ${BOUNDS.age.max}.`;
+      (e.target as HTMLInputElement).value = birthDateInput;
+      return;
+    }
+    birthDateError = '';
+    birthDateInput = value;
+  }
+
   function handleSexChange(e: Event): void {
     const value = (e.target as HTMLSelectElement).value;
     sexInput = value === '' ? null : (value as Sex);
@@ -313,7 +336,9 @@
     nutritionSaved = false;
     try {
       profile = await updateProfileSettings({
-        age: ageInput,
+        birthDate: birthDateInput || null,
+        // Once a birth date is saved the old typed-in age is dropped.
+        age: birthDateInput ? null : ageInput,
         sex: sexInput,
         activityLevel: activityLevelInput,
         tdeeSource: tdeeSourceInput,
@@ -505,6 +530,7 @@
       profilePromptInput = p.profilePrompt;
       referenceNotesInput = notes.content;
       ageInput = p.age;
+      birthDateInput = p.birthDate ?? '';
       sexInput = p.sex;
       activityLevelInput = p.activityLevel;
       tdeeSourceInput = p.tdeeSource;
@@ -687,6 +713,7 @@
     profilePromptInput = p.profilePrompt;
     referenceNotesInput = notes.content;
     ageInput = p.age;
+    birthDateInput = p.birthDate ?? '';
     sexInput = p.sex;
     activityLevelInput = p.activityLevel;
     tdeeSourceInput = p.tdeeSource;
@@ -926,21 +953,19 @@
     <section class="card">
       <h2>Nutrition</h2>
       <p class="muted card-hint">
-        Age/sex/activity level drive the Mifflin-St Jeor BMR estimate; TDEE = BMR × activity multiplier. Used for the
+        Date of birth/sex/activity level drive the Mifflin-St Jeor BMR estimate; TDEE = BMR × activity multiplier. Used for the
         deficit/surplus shown on Home and Progress.
       </p>
       <HealthDisclaimer />
       <div class="field-pair">
         <label class="field">
-          <span class="field-label">Age</span>
+          <span class="field-label">Date of birth</span>
           <input
-            type="number"
-            inputmode="numeric"
-            min={BOUNDS.age.min}
-            max={BOUNDS.age.max}
-            placeholder="–"
-            value={ageInput ?? ''}
-            onchange={(e) => updateNullableNum((v) => (ageInput = v), (e.target as HTMLInputElement).value, BOUNDS.age)}
+            type="date"
+            value={birthDateInput}
+            min={dateStr(new Date(new Date().getFullYear() - BOUNDS.age.max - 1, 0, 1))}
+            max={todayStr()}
+            onchange={handleBirthDateChange}
           />
         </label>
         <label class="field">
@@ -952,6 +977,15 @@
           </select>
         </label>
       </div>
+      {#if birthDateError}
+        <p class="error">{birthDateError}</p>
+      {:else if shownAge != null}
+        <p class="muted card-hint">
+          Age: {shownAge}{birthDateInput
+            ? ', worked out from your date of birth, so it stays current.'
+            : '. Entered earlier; add your date of birth and it will update itself.'}
+        </p>
+      {/if}
 
       <label class="field">
         <span class="field-label">Activity level</span>

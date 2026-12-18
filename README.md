@@ -266,6 +266,17 @@ which publishes `ghcr.io/nassimprog/gymnassa:0.2.0` and `:latest` for amd64 and
 arm64. A manual Forgejo workflow that only builds is in
 [.forgejo/workflows/image.yml](.forgejo/workflows/image.yml).
 
+## Your data and privacy
+
+GymNassa has no accounts, analytics or cloud service. Everything you enter,
+including the date of birth used to work out your age for the calorie
+estimates, is stored on your own device and, if you connect one, on your own
+sync server. Nothing goes to me or to any third party. The optional AI trainer
+sends a summary of your data (your age, not your date of birth) to the server
+you point it at. Exports include your date of birth, so keep them private.
+This isn't legal advice: if you host the app for other people, you're the one
+responsible for their data.
+
 ## Health disclaimer
 
 Not medical advice. Calorie, macro, BMR and TDEE figures are estimates, and the

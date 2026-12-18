@@ -673,6 +673,7 @@ export async function updateProfileSettings(
       | 'circumferenceUnit'
       | 'profilePrompt'
       | 'age'
+      | 'birthDate'
       | 'sex'
       | 'activityLevel'
       | 'tdeeSource'

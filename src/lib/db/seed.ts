@@ -282,6 +282,7 @@ async function seedSettings(): Promise<SplitSettings> {
       // rather than silently computing off a guess. activityLevel still
       // needs *some* valid default even though it's inert until age/sex
       // are set — 'moderate' is the least-wrong neutral guess of the five.
+      birthDate: null,
       age: null,
       sex: null,
       activityLevel: 'moderate',
