@@ -306,12 +306,12 @@
       {#if favouriteSaveError}
         <p class="error">Not saved as a favourite: {favouriteSaveError}</p>
       {/if}
-      <button class="primary-btn again-btn" onclick={logAgainNow} disabled={saving}>
-        {saving ? 'Logging…' : 'Log again now'}
-      </button>
+      <button class="primary-btn done-btn" onclick={() => router.navigate('/', { replace: true })}>Done</button>
       <div class="confirm-actions">
+        <button class="secondary-btn again-btn" onclick={logAgainNow} disabled={saving}>
+          {saving ? 'Logging…' : 'Log again now'}
+        </button>
         <button class="secondary-btn" onclick={logAnother}>Log another</button>
-        <button class="secondary-btn" onclick={() => router.navigate('/', { replace: true })}>Done</button>
       </div>
     </section>
   {:else}
@@ -663,7 +663,7 @@
     flex: 1;
   }
 
-  .again-btn {
+  .done-btn {
     width: 100%;
     min-height: 3.25rem;
   }
