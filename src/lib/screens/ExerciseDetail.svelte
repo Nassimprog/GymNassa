@@ -205,6 +205,7 @@
       title={exercise.name}
       accent={`var(--color-${exercise.category})`}
       variant={inTemplateSession ? 'home' : 'back'}
+      showHome
     >
       {#snippet actions()}
         <button class="delete-exercise-btn" onclick={() => (deleteDialogOpen = true)} aria-label="Delete exercise">
