@@ -66,6 +66,15 @@ docker compose up -d # app + CouchDB + one-shot setup on 127.0.0.1:8044 (needs .
   It only guards the UI; unlocking checks a PBKDF2 key, so it works offline.
 - Smoke tests must only use the fake sync host in `tests/smoke/_shared.mjs`.
 
+## Workflow
+
+- Never commit directly to `main`. Start each change on a new branch named
+  `fix/…` or `feat/…`.
+- Before committing, run `npm run check`, `npm run build` and
+  `npm run test:smoke`.
+- Never create or push tags: releases are done by the owner. (A `v*.*.*` tag
+  triggers the image publish workflow.)
+
 ## Releasing
 
 - Dependencies changed? Run `node scripts/generate-notices.mjs` (and add any
