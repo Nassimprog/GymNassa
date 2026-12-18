@@ -19,7 +19,7 @@ services:
     networks: [gymnassa]
 
   setup:
-    image: ghcr.io/nassimprog/gymnassa:0.2.0
+    image: ghcr.io/nassimprog/gymnassa:0.3.0
     command: ["gymnassa-setup"]
     restart: "no"
     depends_on: [couchdb]
@@ -33,7 +33,7 @@ services:
     networks: [gymnassa]
 
   gymnassa:
-    image: ghcr.io/nassimprog/gymnassa:0.2.0
+    image: ghcr.io/nassimprog/gymnassa:0.3.0
     restart: unless-stopped
     depends_on:
       setup:
@@ -56,7 +56,7 @@ x-casaos:
   index: /
   port_map: "8044"
   scheme: http
-  version: 0.2.0
+  version: 0.3.0
   category: Others
   architectures:
     - amd64

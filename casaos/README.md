@@ -48,7 +48,7 @@ existing apps before submitting:
   exits (`setup`, with `restart: "no"` and the app waiting on
   `service_completed_successfully`). CasaOS's dashboard may show it as stopped.
 - **Image tags.** Nothing explicit about `latest` versus pinned tags; other apps
-  pin versions (some with digests), so this pins `0.2.0` and `couchdb:3.5`.
+  pin versions (some with digests), so this pins `0.3.0` and `couchdb:3.5`.
 - **arm64 for CouchDB.** The official `couchdb` image's docs I read didn't state
   its platforms. Check `docker manifest inspect couchdb:3.5` before listing arm64.
 - **`$AppID`, `$PUID`, `$PGID`, `$TZ`** variables, asset size limits, the number
