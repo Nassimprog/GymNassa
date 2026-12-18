@@ -11,7 +11,7 @@ CouchDB server.
 ![Progress charts](docs/screenshots/progress.png)
 -->
 
-- Works with **no server at all** (local-only), or syncs through CouchDB.
+- No database required: data stays on your device (local-only), or syncs through your own CouchDB server.
 - Runs on amd64 and arm64 with Docker. On a Raspberry Pi (4/5) you need a
   **64-bit OS**; the image isn't built for 32-bit.
 - The AI trainer is **optional** and off by default. It talks to an
