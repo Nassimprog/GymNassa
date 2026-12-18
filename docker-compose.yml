@@ -1,7 +1,10 @@
 # GymNassa with its own CouchDB sync server.
 #
 #   cp .env.example .env     # then set the four passwords/users in .env
-#   docker compose up -d
+#   docker compose up -d     # pulls the published image
+#
+# To build the image from this source folder instead, add the override:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 #
 # Then open http://localhost:8044 (or put HTTPS in front: see the README).
 # CouchDB is never published: the app's nginx forwards /couchdb/<database> to
@@ -13,11 +16,9 @@
 name: gymnassa
 
 x-app-image: &app-image
-  image: ${GYMNASSA_IMAGE:-gymnassa:latest}
-  # Builds from this folder. Using a published image instead? Set GYMNASSA_IMAGE
-  # in .env and delete the two `build:` lines.
-  build:
-    context: .
+  # The published multi-arch image. Pin a version with GYMNASSA_IMAGE in .env,
+  # e.g. ghcr.io/nassimprog/gymnassa:0.2.0
+  image: ${GYMNASSA_IMAGE:-ghcr.io/nassimprog/gymnassa:latest}
 
 services:
   couchdb:
@@ -82,6 +83,11 @@ services:
 networks:
   gymnassa: {}
 
+# Fixed names, so the backup commands work whatever this folder is called.
+# They match the names earlier versions got from `name: gymnassa`, so existing
+# installs keep their data.
 volumes:
   couchdb-data:
+    name: gymnassa_couchdb-data
   couchdb-config:
+    name: gymnassa_couchdb-config

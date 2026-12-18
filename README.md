@@ -6,8 +6,14 @@ optional AI trainer. It's an installable web app (PWA): your data lives on the
 device and works offline, and can sync between devices through your own
 CouchDB server.
 
+<!-- Screenshots: add one or two here, e.g.
+![Workout logger](docs/screenshots/workout.png)
+![Progress charts](docs/screenshots/progress.png)
+-->
+
 - Works with **no server at all** (local-only), or syncs through CouchDB.
-- Runs on amd64 and arm64 (including Raspberry Pi 4/5) with Docker.
+- Runs on amd64 and arm64 with Docker. On a Raspberry Pi (4/5) you need a
+  **64-bit OS**; the image isn't built for 32-bit.
 - The AI trainer is **optional** and off by default. It talks to an
   OpenAI-compatible server you run yourself (Ollama, llama.cpp, LM Studio and
   others).
@@ -16,23 +22,32 @@ Built with [Claude Code](https://claude.com/claude-code) under my direction.
 
 ## Quick start (Docker)
 
-You need Docker with the Compose plugin, and `git`.
+You need Docker with the Compose plugin. No clone needed: download the compose
+file and the settings template into an empty folder.
 
 ```bash
-git clone <this repository> gymnassa
-cd gymnassa
-cp .env.example .env
+mkdir gymnassa && cd gymnassa
+curl -fsSLO https://raw.githubusercontent.com/Nassimprog/GymNassa/main/docker-compose.yml
+curl -fsSL https://raw.githubusercontent.com/Nassimprog/GymNassa/main/.env.example -o .env
 # Edit .env: set COUCHDB_ADMIN_PASSWORD and COUCHDB_APP_PASSWORD
 # (12+ characters each, and different from each other).
 docker compose up -d
 ```
 
+This pulls the published image, `ghcr.io/nassimprog/gymnassa`. (Prefer to
+build from source? See [Development](#development). The repository is
+<https://github.com/Nassimprog/GymNassa.git>.)
+
 Then open <http://localhost:8044> on the same machine. (Port 8044 rarely
 clashes with other self-hosted apps; set `APP_PORT` in `.env` to change it.)
 
-Tested end to end on a real homelab server: a clean `docker compose up`,
-starting local-only, then connecting the sync server from Config and syncing
-between a phone and a PC through the built-in `/couchdb` proxy.
+**On a headless server** (no browser on the machine itself), go straight to
+[HTTPS](#https): the app only listens on `127.0.0.1` by default, and phones need
+HTTPS to install it anyway.
+
+The stack has been tested end to end: a clean `docker compose up`, starting
+local-only, then connecting the sync server from Config and syncing between a
+phone and a PC through the built-in `/couchdb` proxy.
 
 This starts three containers:
 
@@ -65,31 +80,6 @@ Browsers only allow installing a PWA, and only run its offline support, over
 HTTPS (or on `localhost`). The app listens on `127.0.0.1:8044` so that a
 reverse proxy on the same machine can add HTTPS. Two good options:
 
-> **Never expose CouchDB itself to the internet.** Keep port 5984 unpublished
-> (the default), or publish it only on a Tailscale or LAN address. The app's
-> `/couchdb/gymnassa` path forwards to that one database, behind its login. If
-> you make the *app* reachable from the internet, set `COUCHDB_UPSTREAM=`
-> (empty) in `.env` to switch that path off, and sync over a private network
-> instead (see "Syncing over Tailscale or a LAN" below).
-
-The forwarding is locked down:
-
-- Only `/couchdb/<database>` reaches CouchDB. Anything else under `/couchdb/`
-  is a 404, including `_all_dbs`, `_users`, `_utils` (Fauxton), other
-  databases and `../` tricks.
-- Requests are rate limited to 10 per second per IP address, with a burst
-  allowance for a first sync. Requests without credentials are limited to a
-  few per minute. Over the limit, the answer is `429`.
-- CouchDB locks a user out for 5 minutes after 5 wrong passwords.
-
-If another reverse proxy on the same machine sits in front of the app, every
-request seems to come from that proxy. The per-IP limits are then shared by all
-your devices, and the lockout effectively applies per user. That's fine for one
-person; it just means a wrong password on one phone briefly blocks the others.
-
-`/healthz` doesn't depend on CouchDB, so a local-only container (or one whose
-CouchDB is down) still reports healthy.
-
 ### Tailscale serve (private, recommended)
 
 Reachable only from your own devices on your tailnet, with a real certificate.
@@ -115,10 +105,38 @@ gym.example.com {
 }
 ```
 
-`gym.example.com` must point at this machine. For a public address, also set
-`COUCHDB_UPSTREAM=` in `.env` (see the warning above). To keep it on your LAN
+`gym.example.com` must point at this machine. If that makes the app reachable
+from the internet, read [Security](#security) first. To keep it on your LAN
 only, point a private DNS name at the machine and use Caddy's DNS challenge,
 which needs your DNS provider's Caddy plugin and API token.
+
+## Security
+
+**Never expose CouchDB itself to the internet.** Keep port 5984 unpublished
+(the default), or publish it only on a Tailscale or LAN address.
+
+The app's `/couchdb/<database>` path forwards to that one database, behind its
+login, so phones sync through the app's own address. If you make the *app*
+reachable from the internet, set `COUCHDB_UPSTREAM=` (empty) in `.env` to switch
+that path off, and sync over a private network instead (next subsection).
+
+The forwarding is locked down:
+
+- Only `/couchdb/<database>` reaches CouchDB. Anything else under `/couchdb/`
+  is a 404, including `_all_dbs`, `_users`, `_utils` (Fauxton), other
+  databases and `../` tricks.
+- Requests are rate limited to 10 per second per IP address, with a burst
+  allowance for a first sync. Requests without credentials are limited to a
+  few per minute. Over the limit, the answer is `429`.
+- CouchDB locks a user out for 5 minutes after 5 wrong passwords.
+
+If another reverse proxy on the same machine sits in front of the app, every
+request seems to come from that proxy. The per-IP limits are then shared by all
+your devices, and the lockout effectively applies per user. That's fine for one
+person; it just means a wrong password on one phone briefly blocks the others.
+
+`/healthz` doesn't depend on CouchDB, so a local-only container (or one whose
+CouchDB is down) still reports healthy.
 
 ### Syncing over Tailscale or a LAN, without the proxy
 
@@ -141,18 +159,18 @@ the app, use that URL plus `/gymnassa`.
 ## Updating
 
 ```bash
-cd gymnassa
-git pull
-docker compose up -d --build
+docker compose pull && docker compose up -d
 ```
 
-Your data is in the volume and survives updates. Each device picks up the new
-version the next time the app is opened.
+Your data is in the volumes and survives updates. Each device picks up the new
+version the next time the app is opened. If you pinned a version in
+`GYMNASSA_IMAGE`, change it first.
 
 ## Backups
 
 - **The volume:** everything synced is in the `gymnassa_couchdb-data` Docker
-  volume. To back it up:
+  volume. Its name is fixed in the compose file, so these commands work
+  whatever the folder is called:
 
   ```bash
   docker compose stop couchdb
@@ -163,6 +181,11 @@ version the next time the app is opened.
 
   To restore, stop the stack, empty the volume, extract the archive into it the
   same way (`tar xzf ... -C /data`), and start it again.
+
+  Installs from before the names were fixed already used these exact names
+  (`gymnassa_couchdb-data` and `gymnassa_couchdb-config`), so nothing needs
+  migrating. If you ran the stack from a copy with a different project name,
+  check `docker volume ls` and copy the data into the new volume once.
 - **In the app:** Config → Data → Export JSON downloads a full backup (without
   your passwords). Import puts it back. It checks every document first and
   either imports all of them or none.
@@ -180,8 +203,7 @@ A device can start local-only and connect a server later; its data is uploaded
 then. You can also run just the app with no CouchDB at all:
 
 ```bash
-docker build -t gymnassa .
-docker run -d -p 127.0.0.1:8044:80 gymnassa
+docker run -d -p 127.0.0.1:8044:80 ghcr.io/nassimprog/gymnassa:latest
 ```
 
 Then the app only connects to its own address (CSP `connect-src 'self'`).
@@ -199,23 +221,6 @@ that server directly, so:
 - give it at least a 16384-token context (`OLLAMA_CONTEXT_LENGTH=16384` for
   Ollama).
 
-## Building the image
-
-```bash
-scripts/build-image.sh            # amd64 + arm64, a check only
-LOAD=1 scripts/build-image.sh     # this machine's platform, into local Docker
-IMAGE=registry.example.com/you/gymnassa PUSH=1 scripts/build-image.sh
-```
-
-Tags are `latest` plus the version in `package.json`. Pushing a version tag
-(e.g. `v0.2.0`, which must match `package.json`) runs
-[.github/workflows/publish-image.yml](.github/workflows/publish-image.yml),
-which publishes `ghcr.io/nassimprog/gymnassa:0.2.0` and `:latest` for amd64 and
-arm64. To run the published image, set
-`GYMNASSA_IMAGE=ghcr.io/nassimprog/gymnassa:latest` in `.env` and remove the
-`build:` lines in `docker-compose.yml`. A manual Forgejo workflow that only
-builds is in [.forgejo/workflows/image.yml](.forgejo/workflows/image.yml).
-
 A CasaOS app store entry is in [casaos/](casaos/).
 
 ## Development
@@ -232,6 +237,32 @@ npm run test:nginx   # /couchdb forwarding and rate limits (needs nginx: NGINX_B
 Dev-server settings go in `.env.local` (see [.env.local.example](.env.local.example)).
 The design and decision log is in [docs/build-diary.md](docs/build-diary.md),
 and bug history in [CHANGELOG.md](CHANGELOG.md).
+
+### Building the image from source
+
+Clone the repository, then use the override file, which builds instead of
+pulling (the image is tagged `gymnassa:local`):
+
+```bash
+git clone https://github.com/Nassimprog/GymNassa.git && cd GymNassa
+cp .env.example .env     # and set the passwords
+docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+```
+
+To publish multi-arch images yourself:
+
+```bash
+scripts/build-image.sh            # amd64 + arm64, a check only
+LOAD=1 scripts/build-image.sh     # this machine's platform, into local Docker
+IMAGE=registry.example.com/you/gymnassa PUSH=1 scripts/build-image.sh
+```
+
+Tags are `latest` plus the version in `package.json`. Pushing a version tag
+(e.g. `v0.2.0`, which must match `package.json`) runs
+[.github/workflows/publish-image.yml](.github/workflows/publish-image.yml),
+which publishes `ghcr.io/nassimprog/gymnassa:0.2.0` and `:latest` for amd64 and
+arm64. A manual Forgejo workflow that only builds is in
+[.forgejo/workflows/image.yml](.forgejo/workflows/image.yml).
 
 ## Health disclaimer
 

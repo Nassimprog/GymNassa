@@ -1,0 +1,15 @@
+# Override that builds the image from this source folder instead of pulling the
+# published one:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+#
+# The image is tagged gymnassa:local so it never shadows the published one.
+services:
+  setup:
+    image: gymnassa:local
+    build:
+      context: .
+  app:
+    image: gymnassa:local
+    build:
+      context: .
