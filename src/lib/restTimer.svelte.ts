@@ -7,6 +7,8 @@
 const NOTIFICATION_TAG = 'gymnassa-rest-timer';
 const BUZZ_REPEAT_MS = 3000;
 const BUZZ_MAX_MS = 30000;
+/** Finishing this late means the phone paused the app in the background, so the alert couldn't fire on time. */
+export const LATE_FINISH_SECONDS = 5;
 
 class RestTimer {
   durationSeconds = $state(90);
@@ -15,6 +17,8 @@ class RestTimer {
   paused = $state(false);
   /** True from completion until dismissed (tap, new timer or reset) — RestTimerOverlay shows it with a Dismiss button. */
   alerting = $state(false);
+  /** How long after the end the alert actually fired: big when the phone had paused the app. */
+  lateSeconds = $state(0);
   /** Which exercise this rest is for, so the nav indicator can jump straight back to it. */
   exerciseSlug = $state<string | null>(null);
   /** Shown on the indicator so it reads as "back to X", not just a bare countdown. */
@@ -26,6 +30,17 @@ class RestTimer {
   private permissionRequested = false;
   private buzzIntervalId: ReturnType<typeof setInterval> | null = null;
   private buzzStopId: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    // Phones pause a backgrounded app (an installed PWA very quickly), so the
+    // tick stops. Catch up the moment it's back on screen instead of waiting
+    // for the next tick.
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && this.running && !this.paused) this.tick();
+      });
+    }
+  }
 
   start(seconds?: number, exerciseSlug?: string, exerciseName?: string): void {
     if (seconds != null) this.durationSeconds = seconds;
@@ -95,6 +110,7 @@ class RestTimer {
     this.stopInterval();
     this.running = false;
     this.paused = false;
+    this.lateSeconds = Math.max(0, Math.round((Date.now() - this.endAt) / 1000));
     this.alerting = true;
     this.startBuzzing();
     void this.notify();

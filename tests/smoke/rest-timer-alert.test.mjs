@@ -38,6 +38,22 @@ export default async function run(browser) {
   await new Promise((r) => setTimeout(r, 3400));
   const after = await page.evaluate(() => window.__buzzes.length);
   assert(after === atDismiss, 'no buzzing after dismissal');
+  const onTimeNote = await page.evaluate(() => document.body.textContent.includes('paused GymNassa'));
+  assert(!onTimeNote, 'an on-time finish must not show the "paused in the background" note');
+
+  // A phone that paused the app: the end time passed while nothing ran. Coming
+  // back on screen must fire the alert straight away, saying how late it is.
+  await page.evaluate(async () => {
+    const { restTimer } = await import('/src/lib/restTimer.svelte.ts');
+    restTimer.start(60);
+    restTimer.endAt = Date.now() - 20000;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.waitForSelector('.alert', { timeout: 1000 });
+  const lateText = await page.$eval('.alert', (el) => el.textContent);
+  assert(/Ended 2\d s ago/.test(lateText), `late alert should say how late it is: ${lateText}`);
+  assert(lateText.includes('paused GymNassa'), 'late alert should explain why it was late');
+  await page.click('.alert .dismiss-btn');
 
   await page.close();
 }

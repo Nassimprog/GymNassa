@@ -1,5 +1,9 @@
 <script lang="ts">
-  import { restTimer } from '../restTimer.svelte';
+  import { LATE_FINISH_SECONDS, restTimer } from '../restTimer.svelte';
+
+  function ago(seconds: number): string {
+    return seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`;
+  }
 </script>
 
 <!--
@@ -14,6 +18,13 @@
     <p class="alert-title">Rest over</p>
     {#if restTimer.exerciseName}
       <p class="alert-sub">{restTimer.exerciseName}</p>
+    {/if}
+    {#if restTimer.lateSeconds >= LATE_FINISH_SECONDS}
+      <p class="alert-sub">Ended {ago(restTimer.lateSeconds)} ago</p>
+      <p class="alert-note">
+        Your phone paused GymNassa in the background, so it couldn't alert you on time. Config → Rest Timer explains how to
+        get notified.
+      </p>
     {/if}
     <button class="dismiss-btn" onclick={() => restTimer.dismiss()}>Dismiss</button>
   </div>
@@ -45,6 +56,16 @@
     margin: 0;
     font-weight: 600;
     font-size: 1rem;
+  }
+
+  .alert-note {
+    margin: 0.5rem 0 0;
+    max-width: 20rem;
+    padding: 0 1rem;
+    text-align: center;
+    font-family: var(--font-body, inherit);
+    font-size: 0.85rem;
+    line-height: 1.35;
   }
 
   .dismiss-btn {
