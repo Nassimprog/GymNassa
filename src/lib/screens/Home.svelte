@@ -215,7 +215,7 @@
       {/if}
       {#if calorieTarget == null}
         <p class="nutrition-setup muted">
-          Set your age, sex, and activity level in Config to see your calorie target and deficit/surplus.
+          Set your date of birth, sex, and activity level in Config to see your calorie target and deficit/surplus.
         </p>
       {/if}
     </button>
