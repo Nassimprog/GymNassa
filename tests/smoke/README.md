@@ -48,6 +48,8 @@ never reach a real server.
   PouchDB to confirm every field (including fibre/sugar) actually
   persisted — not just that the confirmation description text looked
   right.
+- **rest-timer-alert.test.mjs** — a finished rest timer shows "Rest over" with a Dismiss button, keeps
+  buzzing until it's dismissed, and stops the vibration when it is.
 - **age-from-dob.test.mjs** — the age worked out from a saved date of
   birth (birthday and leap-day edges), that it wins over the older typed-in
   age, and that the PT context carries the age but never the birth date.

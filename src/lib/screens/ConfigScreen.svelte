@@ -554,6 +554,16 @@
 
   // --- Rest timer default ---
   let restTimerInput = $state(90);
+  let notificationPermission = $state<NotificationPermission | 'unsupported'>(
+    typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
+  );
+  async function allowNotifications(): Promise<void> {
+    try {
+      notificationPermission = await Notification.requestPermission();
+    } catch {
+      // Older browsers: leave it as it was.
+    }
+  }
   async function saveRestTimerDefault(): Promise<void> {
     const value = clamp(restTimerInput, BOUNDS.restTimerSeconds.min, BOUNDS.restTimerSeconds.max);
     restTimerInput = value;
@@ -1064,6 +1074,18 @@
           onchange={saveRestTimerDefault}
         />
       </label>
+      {#if notificationPermission === 'default'}
+        <button class="save-btn" onclick={allowNotifications}>Allow notifications</button>
+      {:else if notificationPermission === 'denied'}
+        <p class="muted card-hint">Notifications are blocked for this app. Allow them in your browser's or phone's site settings.</p>
+      {/if}
+      <p class="muted card-hint">
+        When a rest ends, the app alerts you on screen and buzzes until you dismiss it. If you've left the app, it sends a
+        notification instead. Phones pause web apps in the background, though (an installed app almost straight away),
+        so that notification can arrive late or only when you reopen it. Keeping the app on screen is the only reliable
+        way. In the background, vibration follows your phone's notification settings: on Android, long-press a
+        GymNassa notification (or open the app's notification settings) and turn on vibration.
+      </p>
     </section>
 
     <section class="card" id="templates-card">
