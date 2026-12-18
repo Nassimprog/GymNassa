@@ -3,7 +3,7 @@
 // separates MET math from persistence and progress.ts separates chart
 // view-models from it.
 import type { ActivityLevel, MacroFields, MealDoc, ProfileSettingsDoc, Sex } from './db/schema';
-import { round1 } from './format';
+import { round1, todayStr } from './format';
 
 export const ACTIVITY_MULTIPLIERS: Record<ActivityLevel, number> = {
   sedentary: 1.2,
@@ -31,7 +31,25 @@ export function computeTdeeFromBmr(bmr: number, activityLevel: ActivityLevel): n
   return Math.round(bmr * ACTIVITY_MULTIPLIERS[activityLevel]);
 }
 
-type TdeeProfileInput = Pick<ProfileSettingsDoc, 'age' | 'sex' | 'heightCm' | 'activityLevel' | 'tdeeSource' | 'manualTdee'>;
+/** Whole years from a YYYY-MM-DD birth date to `today`; null if the date is malformed or in the future. */
+export function ageFromBirthDate(birthDate: string, today: string = todayStr()): number | null {
+  const b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(birthDate);
+  const t = /^(\d{4})-(\d{2})-(\d{2})$/.exec(today);
+  if (!b || !t) return null;
+  const [by, bm, bd] = [Number(b[1]), Number(b[2]), Number(b[3])];
+  const [ty, tm, td] = [Number(t[1]), Number(t[2]), Number(t[3])];
+  let age = ty - by;
+  if (tm < bm || (tm === bm && td < bd)) age -= 1;
+  return age >= 0 ? age : null;
+}
+
+/** The age to use: worked out from the birth date when there is one, else the older typed-in age, else null. */
+export function effectiveAge(profile: { birthDate?: string | null; age: number | null }, today?: string): number | null {
+  if (profile.birthDate) return ageFromBirthDate(profile.birthDate, today);
+  return profile.age ?? null;
+}
+
+type TdeeProfileInput = Pick<ProfileSettingsDoc, 'age' | 'birthDate' | 'sex' | 'heightCm' | 'activityLevel' | 'tdeeSource' | 'manualTdee'>;
 
 /** What's missing before a TDEE can be shown — Config displays this as a prompt rather than silently showing nothing. */
 export function missingTdeeInputs(profile: TdeeProfileInput, latestWeightKg: number | null): string[] {
@@ -39,7 +57,7 @@ export function missingTdeeInputs(profile: TdeeProfileInput, latestWeightKg: num
     return profile.manualTdee == null ? ['a TDEE number'] : [];
   }
   const missing: string[] = [];
-  if (profile.age == null) missing.push('age');
+  if (effectiveAge(profile) == null) missing.push('date of birth');
   if (profile.sex == null) missing.push('sex');
   if (!profile.heightCm || profile.heightCm <= 0) missing.push('height');
   if (latestWeightKg == null) missing.push('a logged bodyweight');
@@ -62,10 +80,11 @@ export function resolveTdee(profile: TdeeProfileInput, latestWeightKg: number | 
   if (profile.tdeeSource === 'calculated') {
     return { bmr: null, tdee: profile.manualTdee ?? null };
   }
-  if (profile.age == null || profile.sex == null || !profile.heightCm || profile.heightCm <= 0 || latestWeightKg == null) {
+  const age = effectiveAge(profile);
+  if (age == null || profile.sex == null || !profile.heightCm || profile.heightCm <= 0 || latestWeightKg == null) {
     return { bmr: null, tdee: null };
   }
-  const bmr = computeBmr(profile.sex, latestWeightKg, profile.heightCm, profile.age);
+  const bmr = computeBmr(profile.sex, latestWeightKg, profile.heightCm, age);
   return { bmr, tdee: computeTdeeFromBmr(bmr, profile.activityLevel) };
 }
 

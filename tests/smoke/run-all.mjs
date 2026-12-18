@@ -31,6 +31,7 @@ const TESTS = [
   ['export, wipe, import (and rejected imports)', './export-import.test.mjs'],
   ['settings split migration', './settings-migration.test.mjs'],
   ['rest timer alert', './rest-timer-alert.test.mjs'],
+  ['age from date of birth', './age-from-dob.test.mjs'],
 ];
 
 /**

@@ -336,7 +336,7 @@
     <section class="card" id="calories-section">
       <h2>Calories</h2>
       {#if calorieTargetValue == null}
-        <p class="muted card-hint">Set your age, sex, and activity level in Config to see a target line here.</p>
+        <p class="muted card-hint">Set your date of birth, sex, and activity level in Config to see a target line here.</p>
       {/if}
       <CalorieChart
         points={calorieDailyPoints}
